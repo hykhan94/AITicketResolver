@@ -42,11 +42,11 @@ export default function AdminPage() {
   const [editingUser, setEditingUser] = useState<any>(null);
   const [newUserSkills, setNewUserSkills] = useState("");
 
-  const { data: users, isLoading } = useQuery({
+  const { data: users = [], isLoading } = useQuery({
     queryKey: ["/api/users"],
   });
 
-  const { data: tickets } = useQuery({
+  const { data: tickets = [] } = useQuery({
     queryKey: ["/api/tickets"],
   });
 
@@ -94,24 +94,24 @@ export default function AdminPage() {
     );
   }
 
-  const filteredUsers = users?.filter((u: any) => {
+  const filteredUsers = users.filter((u: any) => {
     const matchesSearch = u.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesRole = roleFilter === "all" || u.role === roleFilter;
     return matchesSearch && matchesRole;
-  }) || [];
+  });
 
-  const userStats = users ? {
+  const userStats = {
     total: users.length,
     admins: users.filter((u: any) => u.role === "admin").length,
     moderators: users.filter((u: any) => u.role === "moderator").length,
     users: users.filter((u: any) => u.role === "user").length,
-  } : { total: 0, admins: 0, moderators: 0, users: 0 };
+  };
 
-  const ticketStats = tickets ? {
+  const ticketStats = {
     total: tickets.length,
     assignedToModerators: tickets.filter((t: any) => t.assignedToUser?.role === "moderator").length,
     unassigned: tickets.filter((t: any) => !t.assignedTo).length,
-  } : { total: 0, assignedToModerators: 0, unassigned: 0 };
+  };
 
   const handleEditUser = (user: any) => {
     setEditingUser(user);

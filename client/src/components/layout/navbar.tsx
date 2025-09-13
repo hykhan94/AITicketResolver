@@ -29,12 +29,12 @@ export function Navbar() {
   const { isConnected } = useWebSocket(user?.id);
   const [, setLocation] = useLocation();
 
-  const { data: notifications } = useQuery({
+  const { data: notifications = [] } = useQuery({
     queryKey: ["/api/notifications"],
     enabled: !!user,
   });
 
-  const unreadCount = notifications?.filter((n: any) => !n.read).length || 0;
+  const unreadCount = notifications.filter((n: any) => !n.read).length;
 
   const handleLogout = () => {
     logoutMutation.mutate();

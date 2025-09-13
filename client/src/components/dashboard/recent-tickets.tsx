@@ -17,7 +17,8 @@ import {
   Sparkles,
   TrendingUp,
   FileText,
-  Plus
+  Plus,
+  BarChart3
 } from "lucide-react";
 
 interface RecentTicketsProps {
@@ -174,10 +175,10 @@ export function RecentTickets({ tickets, isLoading }: RecentTicketsProps) {
                       </p>
                     </div>
                     <div className="flex items-center space-x-2 ml-4 flex-shrink-0">
-                      <Badge className={getPriorityColor(ticket.priority)} size="sm">
+                      <Badge className={getPriorityColor(ticket.priority)}>
                         {ticket.priority}
                       </Badge>
-                      <Badge className={getStatusColor(ticket.status)} size="sm">
+                      <Badge className={getStatusColor(ticket.status)}>
                         <div className="flex items-center space-x-1">
                           {getStatusIcon(ticket.status)}
                           <span>{formatStatus(ticket.status)}</span>

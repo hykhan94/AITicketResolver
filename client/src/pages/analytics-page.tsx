@@ -41,16 +41,16 @@ export default function AnalyticsPage() {
   const { user } = useAuth();
   const [timeRange, setTimeRange] = useState("7d");
 
-  const { data: stats } = useQuery({
+  const { data: stats = {} } = useQuery({
     queryKey: ["/api/analytics/stats"],
   });
 
-  const { data: tickets } = useQuery({
+  const { data: tickets = [] } = useQuery({
     queryKey: ["/api/tickets"],
   });
 
   // Calculate analytics data
-  const analyticsData = tickets ? {
+  const analyticsData = tickets.length > 0 ? {
     totalTickets: tickets.length,
     openTickets: tickets.filter((t: any) => t.status === "TODO" || t.status === "IN_PROGRESS").length,
     resolvedTickets: tickets.filter((t: any) => t.status === "RESOLVED" || t.status === "CLOSED").length,
@@ -72,7 +72,16 @@ export default function AnalyticsPage() {
       medium: tickets.filter((t: any) => t.priority === "medium").length,
       high: tickets.filter((t: any) => t.priority === "high").length,
     }
-  } : null;
+  } : {
+    totalTickets: 0,
+    openTickets: 0,
+    resolvedTickets: 0,
+    highPriorityTickets: 0,
+    avgSentiment: 3,
+    escalationRisk: { low: 0, medium: 0, high: 0 },
+    statusDistribution: { TODO: 0, IN_PROGRESS: 0, RESOLVED: 0, CLOSED: 0 },
+    priorityDistribution: { low: 0, medium: 0, high: 0 }
+  };
 
   // Mock time series data for charts
   const weeklyData = [

@@ -23,7 +23,7 @@ export default function TicketsPage() {
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  const { data: tickets, isLoading } = useQuery({
+  const { data: tickets = [], isLoading } = useQuery({
     queryKey: ["/api/tickets"],
   });
 
@@ -49,20 +49,20 @@ export default function TicketsPage() {
     },
   });
 
-  const filteredTickets = tickets?.filter((ticket: any) => {
+  const filteredTickets = tickets.filter((ticket: any) => {
     const matchesSearch = ticket.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          ticket.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || ticket.status === statusFilter;
     const matchesPriority = priorityFilter === "all" || ticket.priority === priorityFilter;
     
     return matchesSearch && matchesStatus && matchesPriority;
-  }) || [];
+  });
 
   const ticketCounts = {
-    total: tickets?.length || 0,
-    open: tickets?.filter((t: any) => t.status === "TODO" || t.status === "IN_PROGRESS").length || 0,
-    resolved: tickets?.filter((t: any) => t.status === "RESOLVED" || t.status === "CLOSED").length || 0,
-    high: tickets?.filter((t: any) => t.priority === "high").length || 0,
+    total: tickets.length,
+    open: tickets.filter((t: any) => t.status === "TODO" || t.status === "IN_PROGRESS").length,
+    resolved: tickets.filter((t: any) => t.status === "RESOLVED" || t.status === "CLOSED").length,
+    high: tickets.filter((t: any) => t.priority === "high").length,
   };
 
   const handleCreateTicket = (ticketData: any) => {

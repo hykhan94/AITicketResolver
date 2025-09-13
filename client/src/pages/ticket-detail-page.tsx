@@ -1,6 +1,7 @@
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { Ticket } from "@shared/schema";
 import { useWebSocket } from "@/lib/websocket";
 import { useEffect, useState } from "react";
 import { Navbar } from "@/components/layout/navbar";
@@ -43,9 +44,51 @@ export default function TicketDetailPage() {
   const [newComment, setNewComment] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
-  const { data: ticket, isLoading } = useQuery({
+  const { data: ticket, isLoading } = useQuery<any>({
     queryKey: ["/api/tickets", id],
   });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="flex">
+          <Sidebar />
+          <main className="flex-1 lg:pl-64">
+            <div className="p-6">
+              <div className="animate-pulse space-y-4">
+                <div className="h-8 bg-muted rounded w-1/3"></div>
+                <div className="h-4 bg-muted rounded w-1/2"></div>
+                <div className="h-32 bg-muted rounded"></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  if (!ticket) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="flex">
+          <Sidebar />
+          <main className="flex-1 lg:pl-64">
+            <div className="p-6">
+              <div className="text-center">
+                <h1 className="text-2xl font-bold text-foreground mb-4">Ticket Not Found</h1>
+                <p className="text-muted-foreground">The requested ticket could not be found.</p>
+                <Button onClick={() => setLocation('/tickets')} className="mt-4">
+                  Back to Tickets
+                </Button>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   const updateTicketMutation = useMutation({
     mutationFn: async (updates: any) => {
@@ -149,7 +192,7 @@ export default function TicketDetailPage() {
     );
   }
 
-  const comments = ticket.comments?.map((comment: string) => {
+  const comments = (ticket.comments || []).map((comment: string) => {
     try {
       return JSON.parse(comment);
     } catch {

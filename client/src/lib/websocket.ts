@@ -4,6 +4,7 @@ interface WebSocketMessage {
   type: string;
   payload?: any;
   ticketId?: string;
+  userId?: string;
 }
 
 class WebSocketManager {

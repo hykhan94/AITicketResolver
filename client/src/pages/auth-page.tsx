@@ -62,7 +62,7 @@ export default function AuthPage() {
   const onLogin = async (data: LoginFormData) => {
     try {
       await loginMutation.mutateAsync({
-        username: data.email, // Note: API expects username but we use email
+        email: data.email,
         password: data.password,
       });
       toast({

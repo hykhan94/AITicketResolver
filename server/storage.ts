@@ -26,7 +26,7 @@ export interface IStorage {
   markNotificationRead(id: string): Promise<boolean>;
 
   // Session store
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 
   // Analytics
   getTicketStats(): Promise<{
@@ -43,7 +43,7 @@ export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private tickets: Map<string, Ticket>;
   private notifications: Map<string, Notification>;
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 
   constructor() {
     this.users = new Map();
@@ -93,6 +93,7 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id, 
+      role: insertUser.role || 'user',
       createdAt: new Date(),
       skills: insertUser.skills || []
     };
@@ -186,6 +187,7 @@ export class MemStorage implements IStorage {
       id,
       read: false,
       createdAt: new Date(),
+      ticketId: notification.ticketId || null,
     };
     this.notifications.set(id, newNotification);
     return newNotification;

@@ -58,7 +58,7 @@ class WebSocketService {
   }
 
   private removeConnection(ws: WebSocket) {
-    for (const [userId, connections] of this.connections.entries()) {
+    for (const [userId, connections] of Array.from(this.connections.entries())) {
       const index = connections.indexOf(ws);
       if (index !== -1) {
         connections.splice(index, 1);

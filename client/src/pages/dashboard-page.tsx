@@ -20,16 +20,16 @@ export default function DashboardPage() {
     queryKey: ["/api/analytics/stats"],
   });
 
-  const { data: tickets, isLoading: ticketsLoading } = useQuery({
+  const { data: tickets = [], isLoading: ticketsLoading } = useQuery({
     queryKey: ["/api/tickets"],
   });
 
-  const { data: notifications } = useQuery({
+  const { data: notifications = [] } = useQuery({
     queryKey: ["/api/notifications"],
   });
 
-  const recentTickets = tickets?.slice(0, 5) || [];
-  const unreadNotifications = notifications?.filter((n: any) => !n.read).length || 0;
+  const recentTickets = tickets.slice(0, 5);
+  const unreadNotifications = notifications.filter((n: any) => !n.read).length;
 
   const handleCreateTicket = () => {
     setLocation("/tickets");
