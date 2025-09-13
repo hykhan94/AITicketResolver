@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Ticket, type InsertTicket, type Notification, type InsertNotification } from "@shared/schema";
+import { type User, type InsertUser, type Ticket, type InsertTicket, type Notification, type InsertNotification, type Session, type InsertSession } from "@shared/schema";
 import { randomUUID } from "crypto";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -25,6 +25,13 @@ export interface IStorage {
   createNotification(notification: InsertNotification): Promise<Notification>;
   markNotificationRead(id: string): Promise<boolean>;
 
+  // Sessions (expert meetings)
+  getSession(id: string): Promise<Session | undefined>;
+  getSessions(filters?: { userId?: string; expertId?: string; ticketId?: string; status?: string }): Promise<Session[]>;
+  createSession(session: InsertSession): Promise<Session>;
+  updateSession(id: string, updates: Partial<Session>): Promise<Session | undefined>;
+  cancelSession(id: string): Promise<boolean>;
+
   // Session store
   sessionStore: session.Store;
 
@@ -43,12 +50,14 @@ export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private tickets: Map<string, Ticket>;
   private notifications: Map<string, Notification>;
+  private sessions: Map<string, Session>;
   sessionStore: session.Store;
 
   constructor() {
     this.users = new Map();
     this.tickets = new Map();
     this.notifications = new Map();
+    this.sessions = new Map();
     this.sessionStore = new MemoryStore({
       checkPeriod: 86400000,
     });
@@ -199,6 +208,61 @@ export class MemStorage implements IStorage {
     
     notification.read = true;
     this.notifications.set(id, notification);
+    return true;
+  }
+
+  async getSession(id: string): Promise<Session | undefined> {
+    return this.sessions.get(id);
+  }
+
+  async getSessions(filters?: { userId?: string; expertId?: string; ticketId?: string; status?: string }): Promise<Session[]> {
+    let sessions = Array.from(this.sessions.values());
+    
+    if (filters) {
+      if (filters.userId) {
+        sessions = sessions.filter(s => s.userId === filters.userId);
+      }
+      if (filters.expertId) {
+        sessions = sessions.filter(s => s.expertId === filters.expertId);
+      }
+      if (filters.ticketId) {
+        sessions = sessions.filter(s => s.ticketId === filters.ticketId);
+      }
+      if (filters.status) {
+        sessions = sessions.filter(s => s.status === filters.status);
+      }
+    }
+    
+    return sessions.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
+  }
+
+  async createSession(insertSession: InsertSession): Promise<Session> {
+    const id = randomUUID();
+    const session: Session = {
+      ...insertSession,
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.sessions.set(id, session);
+    return session;
+  }
+
+  async updateSession(id: string, updates: Partial<Session>): Promise<Session | undefined> {
+    const session = this.sessions.get(id);
+    if (!session) return undefined;
+    
+    const updatedSession = { ...session, ...updates, updatedAt: new Date() };
+    this.sessions.set(id, updatedSession);
+    return updatedSession;
+  }
+
+  async cancelSession(id: string): Promise<boolean> {
+    const session = this.sessions.get(id);
+    if (!session) return false;
+    
+    const canceledSession = { ...session, status: "canceled" as const, updatedAt: new Date() };
+    this.sessions.set(id, canceledSession);
     return true;
   }
 
