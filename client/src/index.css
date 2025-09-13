@@ -17,7 +17,7 @@
   --chart-4: hsl(147.1429, 78.5047%, 41.9608%);
   --chart-5: hsl(341.4894, 75.2000%, 50.9804%);
   --popover: hsl(45, 25%, 97%);
-  --primary: #eb1a4e;
+  --primary: hsl(225, 73%, 57%);
   --sidebar: hsl(45, 25%, 97%);
   --spacing: 0.25rem;
   --font-mono: Menlo, monospace;
@@ -65,7 +65,7 @@
   --chart-4: hsl(147.1429, 78.5047%, 41.9608%);
   --chart-5: hsl(341.4894, 75.2000%, 50.9804%);
   --popover: hsl(20, 14%, 8%);
-  --primary: hsl(9, 75%, 61%);
+  --primary: hsl(225, 73%, 57%);
   --sidebar: hsl(20, 14%, 8%);
   --secondary: hsl(30, 15%, 52%);
   --background: hsl(20, 14%, 4%);
@@ -88,11 +88,11 @@
 }
 
 .gradient-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, #ff6b9d 100%);
+  background: linear-gradient(135deg, hsl(225, 73%, 57%) 0%, hsl(217, 91%, 60%) 100%);
 }
 
 .gradient-secondary {
-  background: linear-gradient(135deg, var(--chart-1) 0%, var(--chart-2) 100%);
+  background: linear-gradient(135deg, hsl(212, 97%, 87%) 0%, hsl(210, 100%, 95%) 100%);
 }
 
 .glass-card {
