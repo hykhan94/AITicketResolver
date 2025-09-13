@@ -98,10 +98,10 @@ export default function LandingPage() {
                   <Sparkles className="mr-2 h-4 w-4" />
                   AI-Powered Intelligence
                 </div>
-                <h1 className="text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-                  Smart Ticket
+                <h1 className="text-5xl lg:text-6xl font-bold leading-tight">
+                  <span className="text-foreground">Smart Ticket</span>
                   <span className="gradient-primary bg-clip-text text-transparent"> Management</span>
-                  <br />Powered by AI
+                  <br /><span className="text-foreground">Powered by AI</span>
                 </h1>
                 <p className="text-lg text-muted-foreground leading-relaxed">
                   Transform your support workflow with intelligent ticket routing, priority detection, and automated assignment. Let AI handle the complexity while you focus on solving problems.
