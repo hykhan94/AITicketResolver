@@ -1,0 +1,651 @@
+Folder Structure of AI-TICKET-ASSISTANT
+--controllers
+	--ticket.js
+	--user.js
+--ingest
+	--fuctions
+		--on-signup.js
+		--on-ticket-create.js
+	--client.js
+--middlewares
+	--auth.js
+--models
+	--ticket.js
+	--user.js
+--routes
+	--ticket.js
+	--user.js
+--utils
+	--ai.js
+	--mailer.js
+
+------------------------------------------------------------------------------
+/controllers/ticket.js
+
+import { inngest } from "../inngest/client.js";
+import Ticket from "../models/ticket.js";
+
+export const createTicket = async (req, res) => {
+  try {
+    const { title, description } = req.body;
+    if (!title || !description) {
+      return res
+        .status(400)
+        .json({ message: "Title and description are required" });
+    }
+    const newTicket = Ticket.create({
+      title,
+      description,
+      createdBy: req.user._id.toString(),
+    });
+
+    await inngest.send({
+      name: "ticket/created",
+      data: {
+        ticketId: (await newTicket)._id.toString(),
+        title,
+        description,
+        createdBy: req.user._id.toString(),
+      },
+    });
+    return res.status(201).json({
+      message: "Ticket created and processing started",
+      ticket: newTicket,
+    });
+  } catch (error) {
+    console.error("Error creating ticket", error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const getTickets = async (req, res) => {
+  try {
+    const user = req.user;
+    let tickets = [];
+    if (user.role !== "user") {
+      tickets = await Ticket.find({})
+        .populate("assignedTo", ["email", "_id"])
+        .sort({ createdAt: -1 })
+        .exec();
+    } else {
+      tickets = await Ticket.find({ createdBy: user._id })
+        .select("title description status createdAt")
+        .sort({ createdAt: -1 })
+        .exec();
+    }
+    console.log("Fetched tickets:", tickets);
+    return res.status(200).json(tickets);
+  } catch (error) {
+    console.error("Error fetching tickets:", error.message, error.stack);
+    return res
+      .status(500)
+      .json({ message: "Internal Server Error", details: error.message });
+  }
+};
+
+export const getTicket = async (req, res) => {
+  try {
+    const user = req.user;
+    let ticket;
+
+    if (user.role !== "user") {
+      ticket = Ticket.findById(req.params.id).populate("assignedTo", [
+        "email",
+        "_id",
+      ]);
+    } else {
+      ticket = Ticket.findOne({
+        createdBy: user._id,
+        _id: req.params.id,
+      }).select("title description status createdAt");
+    }
+
+    if (!ticket) {
+      return res.status(404).json({ message: "Ticket not found" });
+    }
+    return res.status(404).json({ ticket });
+  } catch (error) {
+    console.error("Error fetching ticket", error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+------------------------------------------------------------------------------
+/controllers/user.js
+
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import User from "../models/user.js";
+import { inngest } from "../inngest/client.js";
+
+export const signup = async (req, res) => {
+  const { email, password, skills = [] } = req.body;
+  console.log(req.body);
+  try {
+    const hashed = await bcrypt.hash(password, 10);
+    const user = await User.create({ email, password: hashed, skills });
+    console.log(user);
+    //Fire inngest event
+
+    await inngest.send({
+      name: "user/signup",
+      data: {
+        email,
+      },
+    });
+
+    const token = jwt.sign(
+      { _id: user._id, role: user.role },
+      process.env.JWT_SECRET
+    );
+
+    const safeUser = {
+      _id: user._id,
+      email: user.email,
+      role: user.role,
+      skills: user.skills,
+    };
+
+    res.json({ user: safeUser, token });
+  } catch (error) {
+    console.error("Signup error:", error);
+    res.status(500).json({ error: "Signup failed", details: error.message });
+  }
+};
+
+export const login = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const user = await User.findOne({ email });
+    if (!user) return res.status(401).json({ error: "User not found" });
+
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
+
+    const token = jwt.sign(
+      { _id: user._id, role: user.role },
+      process.env.JWT_SECRET
+    );
+
+    res.json({ user, token });
+  } catch (error) {
+    res.status(500).json({ error: "Login failed", details: error.message });
+  }
+};
+
+export const logout = async (req, res) => {
+  try {
+    const token = req.headers.authorization.split(" ")[1];
+    if (!token) return res.status(401).json({ error: "Unauthorized" });
+    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+      if (err) return res.status(401).json({ error: "Unauthorized" });
+    });
+    res.json({ message: "Logout successfully" });
+  } catch (error) {
+    res.status(500).json({ error: "Logout failed", details: error.message });
+  }
+};
+
+export const updateUser = async (req, res) => {
+  const { skills = [], role, email } = req.body;
+  try {
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+    const user = await User.findOne({ email });
+    if (!user) return res.status(401).json({ error: "User not found" });
+
+    await User.updateOne(
+      { email },
+      { skills: skills.length ? skills : user.skills, role }
+    );
+    return res.json({ message: "User updated successfully" });
+  } catch (error) {
+    res.status(500).json({ error: "Update failed", details: error.message });
+  }
+};
+
+export const getUsers = async (req, res) => {
+  try {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+
+    const users = await User.find().select("-password");
+    return res.json(users);
+  } catch (error) {
+    res.status(500).json({ error: "Update failed", details: error.message });
+  }
+};
+
+
+------------------------------------------------------------------------------
+ingest/client.js
+
+import { Inngest } from "inngest";
+
+export const inngest = new Inngest({ id: "ticketing-system" });
+
+
+------------------------------------------------------------------------------
+ingest/functions/on-signup.js
+
+import { inngest } from "../client.js";
+import User from "../../models/user.js";
+import { NonRetriableError } from "inngest";
+import { sendMail } from "../../utils/mailer.js";
+
+export const onUserSignup = inngest.createFunction(
+  { id: "on-user-signup", retries: 2 },
+  { event: "user/signup" },
+  async ({ event, step }) => {
+    try {
+      const { email } = event.data;
+      const user = await step.run("get-user-email", async () => {
+        const userObject = await User.findOne({ email });
+        if (!userObject) {
+          throw new NonRetriableError("User no longer exists in our database");
+        }
+        return userObject;
+      });
+
+      await step.run("send-welcome-email", async () => {
+        const subject = `Welcome to the app`;
+        const message = `Hi,
+            \n\n
+            Thanks for signing up. We're glad to have you onboard!
+            `;
+        await sendMail(user.email, subject, message);
+      });
+
+      return { success: true };
+    } catch (error) {
+      console.error("❌ Error running step", error.message);
+      return { success: false };
+    }
+  }
+);
+
+------------------------------------------------------------------------------
+ingest/functions/on-ticket-create.js
+
+import { inngest } from "../client.js";
+import Ticket from "../../models/ticket.js";
+import User from "../../models/user.js";
+import { NonRetriableError } from "inngest";
+import { sendMail } from "../../utils/mailer.js";
+import analyzeTicket from "../../utils/ai.js";
+
+export const onTicketCreated = inngest.createFunction(
+  { id: "on-ticket-created", retries: 2 },
+  { event: "ticket/created" },
+  async ({ event, step }) => {
+    try {
+      const { ticketId } = event.data;
+
+      // Fetch ticket from DB
+      const ticket = await step.run("fetch-ticket", async () => {
+        const ticketObject = await Ticket.findById(ticketId);
+        if (!ticketObject) {
+          // Fix: Check ticketObject, not ticket
+          throw new NonRetriableError("Ticket not found");
+        }
+        return ticketObject;
+      });
+
+      // Update ticket status
+      await step.run("update-ticket-status", async () => {
+        await Ticket.findByIdAndUpdate(ticket._id, { status: "TODO" });
+      });
+
+      // Analyze ticket with AI
+      const aiResponse = await analyzeTicket(ticket);
+
+      // Update ticket with AI results
+      const relatedskills = await step.run("ai-processing", async () => {
+        let skills = [];
+        if (aiResponse) {
+          await Ticket.findByIdAndUpdate(ticket._id, {
+            priority: !["low", "medium", "high"].includes(aiResponse.priority)
+              ? "medium"
+              : aiResponse.priority,
+            helpfulNotes: aiResponse.helpfulNotes,
+            status: "IN_PROGRESS",
+            relatedSkills: aiResponse.relatedSkills,
+          });
+          skills = aiResponse.relatedSkills;
+        }
+        return skills;
+      });
+      console.log(relatedskills);
+      // Assign moderator
+      const moderator = await step.run("assign-moderator", async () => {
+        let user = await User.findOne({
+          role: "moderator",
+          skills: {
+            $elemMatch: {
+              $regex: relatedskills.join("|"),
+              $options: "i",
+            },
+          },
+        });
+        if (!user) {
+          user = await User.findOne({
+            role: "admin",
+          });
+        }
+        await Ticket.findByIdAndUpdate(ticket._id, {
+          assignedTo: user?._id || null,
+        });
+        return user;
+      });
+
+      // Send email notification
+      await step.run("send-email-notification", async () => {
+        if (moderator) {
+          const finalTicket = await Ticket.findById(ticket._id);
+          await sendMail(
+            moderator.email,
+            "Ticket Assigned",
+            `A new ticket is assigned to you: ${finalTicket.title}`
+          );
+        }
+      });
+
+      return { success: true };
+    } catch (err) {
+      console.error("❌ Error running the step:", err.message, err.stack);
+      return { success: false, error: err.message };
+    }
+  }
+);
+
+------------------------------------------------------------------------------
+middlewares/auth.js
+
+import jwt from "jsonwebtoken";
+
+export const authenticate = (req, res, next) => {
+  const token = req.headers.authorization?.split(" ")[1];
+
+  if (!token) {
+    return res.status(401).json({ error: "Access Denied. No token found." });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    res.status(401).json({ error: "Invalid token" });
+  }
+};
+
+------------------------------------------------------------------------------
+models/ticket.js
+
+import mongoose from "mongoose";
+
+const ticketSchema = new mongoose.Schema({
+  title: String,
+  description: String,
+  status: { type: String, default: "TODO" },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  assignedTo: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    default: null,
+  },
+  priority: String,
+  deadline: Date,
+  helpfulNotes: String,
+  relatedSkills: [String],
+  createdAt: { type: Date, default: Date.now },
+});
+
+export default mongoose.model("Ticket", ticketSchema);
+
+
+------------------------------------------------------------------------------
+models/user.js
+
+import mongoose from "mongoose";
+
+const userSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  role: { type: String, default: "user", enum: ["user", "moderator", "admin"] },
+  skills: [String],
+  createdAt: { type: Date, default: Date.now },
+});
+
+export default mongoose.model("User", userSchema);
+
+
+------------------------------------------------------------------------------
+routes/ticket.js
+
+import express from "express";
+import { authenticate } from "../middlewares/auth.js";
+import { createTicket, getTicket, getTickets } from "../controllers/ticket.js";
+
+const router = express.Router();
+
+router.get("/", authenticate, getTickets);
+router.get("/:id", authenticate, getTicket);
+router.post("/", authenticate, createTicket);
+
+export default router;
+
+
+------------------------------------------------------------------------------
+routes/user.js
+
+import express from "express";
+import {
+  getUsers,
+  login,
+  signup,
+  updateUser,
+  logout,
+} from "../controllers/user.js";
+
+import { authenticate } from "../middlewares/auth.js";
+const router = express.Router();
+
+router.post("/update-user", authenticate, updateUser);
+router.get("/users", authenticate, getUsers);
+
+router.post("/signup", signup);
+router.post("/login", login);
+router.post("/logout", logout);
+
+export default router;
+
+
+------------------------------------------------------------------------------
+utils/ai.js
+
+import { createAgent, gemini } from "@inngest/agent-kit";
+
+const analyzeTicket = async (ticket) => {
+  const supportAgent = createAgent({
+    model: gemini({
+      model: "gemini-1.5-flash-8b",
+      apiKey: process.env.GEMINI_API_KEY,
+    }),
+    name: "AI Ticket Triage Assistant",
+    system: `You are an expert AI assistant that processes technical support tickets.
+
+Your job is to:
+1. Summarize the issue in 1-2 sentences.
+2. Estimate its priority as "low", "medium", or "high".
+3. Provide helpful notes and resource links for human moderators.
+4. List relevant technical skills required as an array.
+
+**CRITICAL INSTRUCTIONS**:
+- Return *only* a valid raw JSON object.
+- Do NOT include markdown, code fences (e.g., \`\`\`json), comments, or any extra text.
+- The response must be a single JSON object with keys: summary, priority, helpfulNotes, relatedSkills.
+- Example: {"summary":"Issue with React forms","priority":"medium","helpfulNotes":"Check React docs","relatedSkills":["React","JavaScript"]}`,
+  });
+
+  try {
+    const response =
+      await supportAgent.run(`Analyze the following support ticket and return a JSON object with:
+- summary: A short 1-2 sentence summary of the issue.
+- priority: One of "low", "medium", or "high".
+- helpfulNotes: A detailed technical explanation for moderators, including external links if possible.
+- relatedSkills: An array of skills required (e.g., ["React", "JavaScript"]).
+
+**CRITICAL**: Return ONLY a raw JSON object. Do NOT include markdown, code fences, or extra text.
+
+Ticket information:
+- Title: ${ticket.title}
+- Description: ${ticket.description}`);
+
+    console.log("Raw AI response:", response);
+
+    // Extract the content
+    let rawOutput = response;
+    if (
+      response.output &&
+      Array.isArray(response.output) &&
+      response.output[0]
+    ) {
+      rawOutput = response.output[0].content; // Use content, not context
+    } else if (typeof response.output === "string") {
+      rawOutput = response.output;
+    } else if (typeof response === "string") {
+      rawOutput = response;
+    }
+
+    console.log("Processed raw output:", rawOutput);
+
+    // Parse JSON
+    let parsedOutput;
+    if (typeof rawOutput === "string") {
+      // Remove code fences if present
+      const match = rawOutput.match(/```json\s*([\s\S]*?)\s*```/i);
+      const jsonString = match ? match[1] : rawOutput.trim();
+      parsedOutput = JSON.parse(jsonString);
+    } else {
+      parsedOutput = rawOutput; // Assume it's already a JSON object
+    }
+
+    // Validate the response structure
+    if (
+      !parsedOutput ||
+      typeof parsedOutput !== "object" ||
+      !parsedOutput.summary ||
+      !["low", "medium", "high"].includes(parsedOutput.priority) ||
+      typeof parsedOutput.helpfulNotes !== "string" ||
+      !Array.isArray(parsedOutput.relatedSkills)
+    ) {
+      throw new Error("Invalid AI response structure");
+    }
+
+    return parsedOutput;
+  } catch (error) {
+    console.error("analyzeTicket error:", error.message, error.stack);
+    return {
+      summary: "Unable to analyze ticket due to AI processing error",
+      priority: "medium",
+      helpfulNotes:
+        "Please review the ticket manually. Contact support if the issue persists.",
+      relatedSkills: [],
+    };
+  }
+};
+
+export default analyzeTicket;
+
+
+------------------------------------------------------------------------------
+utils/mailer.js
+
+import nodemailer from "nodemailer";
+
+export const sendMail = async (to, subject, text) => {
+  try {
+    const transporter = nodemailer.createTransport({
+      host: process.env.MAILTRAP_SMTP_HOST,
+      port: process.env.MAILTRAP_SMTP_PORT,
+      secure: false, // true for 465, false for other ports
+      auth: {
+        user: process.env.MAILTRAP_SMTP_USER,
+        pass: process.env.MAILTRAP_SMTP_PASS,
+      },
+    });
+
+    const info = await transporter.sendMail({
+      from: '"Inngest TMS',
+      to,
+      subject,
+      text,
+    });
+
+    console.log("Message sent:", info.messageId);
+    return info;
+  } catch (error) {
+    console.error("❌ Mail error", error.message);
+    throw error;
+  }
+};
+
+
+
+
+------------------------------------------------------------------------------
+index.js
+
+
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
+import userRoutes from "./routes/user.js";
+import ticketRoutes from "./routes/ticket.js";
+import { serve } from "inngest/express";
+import { onUserSignup } from "./inngest/functions/on-signup.js";
+import { onTicketCreated } from "./inngest/functions/on-ticket-create.js";
+import { inngest } from "./inngest/client.js";
+
+dotenv.config();
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const PORT = process.env.PORT || 3000;
+
+app.use("/api/auth", userRoutes);
+app.use("/api/tickets", ticketRoutes);
+
+app.use(
+  "/api/inngest",
+  serve({
+    client: inngest,
+    functions: [onUserSignup, onTicketCreated],
+  })
+);
+
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("✅ Connected to MongoDB");
+
+    app.listen(PORT, () => {
+      console.log(`✅ Server is running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("❌ Error connecting to MongoDB:", error);
+  });
+
+
