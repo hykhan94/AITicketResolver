@@ -11,11 +11,13 @@ import {
   Shield, 
   Clock, 
   Sparkles,
-  ChartLine,
-  Lightbulb,
-  AlertTriangle,
-  Users,
-  BarChart3,
+  Video,
+  Star,
+  UserCheck,
+  Award,
+  MessageSquare,
+  DollarSign,
+  Bell,
   CreditCard,
   Calendar,
   Headphones,
@@ -62,10 +64,10 @@ export default function LandingPage() {
             </div>
             
             <div className="hidden md:flex items-center space-x-8">
-              <button onClick={() => handleScrollTo("features")} className="text-muted-foreground hover:text-foreground transition-colors">Features</button>
-              <button onClick={() => handleScrollTo("dashboard")} className="text-muted-foreground hover:text-foreground transition-colors">Dashboard</button>
-              <button onClick={() => handleScrollTo("pricing")} className="text-muted-foreground hover:text-foreground transition-colors">Pricing</button>
-              <a href="#docs" className="text-muted-foreground hover:text-foreground transition-colors">Docs</a>
+              <button onClick={() => handleScrollTo("features")} className="text-muted-foreground hover:text-foreground transition-colors" data-testid="nav-features">Features</button>
+              <button onClick={() => handleScrollTo("dashboard")} className="text-muted-foreground hover:text-foreground transition-colors" data-testid="nav-how-it-works">How It Works</button>
+              <button onClick={() => handleScrollTo("pricing")} className="text-muted-foreground hover:text-foreground transition-colors" data-testid="nav-pricing">Pricing</button>
+              <button onClick={() => handleScrollTo("features")} className="text-muted-foreground hover:text-foreground transition-colors" data-testid="nav-help">Help</button>
             </div>
 
             <div className="flex items-center space-x-3">
@@ -96,41 +98,41 @@ export default function LandingPage() {
               <div className="space-y-4">
                 <div className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
                   <Sparkles className="mr-2 h-4 w-4" />
-                  AI-Powered Intelligence
+                  Expert Marketplace
                 </div>
                 <h1 className="text-5xl lg:text-6xl font-bold leading-tight">
-                  <span className="text-foreground">Smart Ticket</span>
-                  <span className="gradient-primary bg-clip-text text-transparent"> Management</span>
-                  <br /><span className="text-foreground">Powered by AI</span>
+                  <span className="text-foreground">Connect with</span>
+                  <span className="gradient-primary bg-clip-text text-transparent"> Experts</span>
+                  <br /><span className="text-foreground">Get Instant Help</span>
                 </h1>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  Transform your support workflow with intelligent ticket routing, priority detection, and automated assignment. Let AI handle the complexity while you focus on solving problems.
+                  Skip the waiting game. Describe your problem and get instantly matched with verified experts who can help you solve it through live video meetings. Pay only for successful resolutions.
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button className="px-8 py-4 gradient-primary text-white font-semibold hover:opacity-90" onClick={handleGetStarted} data-testid="button-start-trial">
+                <Button className="px-8 py-4 gradient-primary text-white font-semibold hover:opacity-90" onClick={handleGetStarted} data-testid="button-get-help">
                   <Rocket className="mr-2 h-4 w-4" />
-                  Start Free Trial
+                  Get Help Now
                 </Button>
-                <Button variant="outline" className="px-8 py-4 font-semibold" data-testid="button-watch-demo">
+                <Button variant="outline" className="px-8 py-4 font-semibold" onClick={handleGetStarted} data-testid="button-become-expert">
                   <Play className="mr-2 h-4 w-4" />
-                  Watch Demo
+                  Become an Expert
                 </Button>
               </div>
 
               <div className="flex items-center space-x-8 pt-4">
                 <div className="flex items-center space-x-2">
                   <CheckCircle className="text-chart-2 h-4 w-4" />
-                  <span className="text-sm text-muted-foreground">99.9% Uptime</span>
+                  <span className="text-sm text-muted-foreground">Verified Experts</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Shield className="text-chart-2 h-4 w-4" />
-                  <span className="text-sm text-muted-foreground">SOC 2 Compliant</span>
+                  <span className="text-sm text-muted-foreground">Secure Payments</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Clock className="text-chart-2 h-4 w-4" />
-                  <span className="text-sm text-muted-foreground">24/7 Support</span>
+                  <span className="text-sm text-muted-foreground">Instant Matching</span>
                 </div>
               </div>
             </div>
@@ -139,7 +141,7 @@ export default function LandingPage() {
               <div className="relative bg-card rounded-2xl shadow-2xl p-6 animate-float">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-card-foreground">AI Analytics Dashboard</h3>
+                    <h3 className="font-semibold text-card-foreground">Expert Marketplace Stats</h3>
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-chart-2 rounded-full animate-pulse"></div>
                       <span className="text-xs text-muted-foreground">Live</span>
@@ -147,17 +149,17 @@ export default function LandingPage() {
                   </div>
                   
                   <div className="grid grid-cols-3 gap-4">
-                    <div className="stat-card rounded-lg p-4 text-center">
-                      <div className="text-2xl font-bold text-chart-1">89%</div>
-                      <div className="text-xs text-muted-foreground">Auto-Resolved</div>
+                    <div className="stat-card rounded-lg p-4 text-center" data-testid="stat-success-rate">
+                      <div className="text-2xl font-bold text-chart-1">98%</div>
+                      <div className="text-xs text-muted-foreground">Success Rate</div>
                     </div>
-                    <div className="stat-card rounded-lg p-4 text-center">
-                      <div className="text-2xl font-bold text-chart-2">2.3s</div>
-                      <div className="text-xs text-muted-foreground">Avg Response</div>
+                    <div className="stat-card rounded-lg p-4 text-center" data-testid="stat-match-time">
+                      <div className="text-2xl font-bold text-chart-2">12min</div>
+                      <div className="text-xs text-muted-foreground">Avg Match Time</div>
                     </div>
-                    <div className="stat-card rounded-lg p-4 text-center">
-                      <div className="text-2xl font-bold text-chart-3">94%</div>
-                      <div className="text-xs text-muted-foreground">Satisfaction</div>
+                    <div className="stat-card rounded-lg p-4 text-center" data-testid="stat-expert-rating">
+                      <div className="text-2xl font-bold text-chart-3">4.9★</div>
+                      <div className="text-xs text-muted-foreground">Expert Rating</div>
                     </div>
                   </div>
 
@@ -165,16 +167,16 @@ export default function LandingPage() {
                     <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                       <div className="flex items-center space-x-3">
                         <div className="w-2 h-2 bg-primary rounded-full"></div>
-                        <span className="text-sm font-medium">Database Connection Issue</span>
+                        <span className="text-sm font-medium">React Performance Issues</span>
                       </div>
-                      <span className="text-xs bg-primary/20 text-primary px-2 py-1 rounded">High</span>
+                      <span className="text-xs bg-primary/20 text-primary px-2 py-1 rounded">$150/hr</span>
                     </div>
                     <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                       <div className="flex items-center space-x-3">
                         <div className="w-2 h-2 bg-chart-3 rounded-full"></div>
-                        <span className="text-sm font-medium">Login Authentication Bug</span>
+                        <span className="text-sm font-medium">AWS Architecture Review</span>
                       </div>
-                      <span className="text-xs bg-chart-3/20 text-chart-3 px-2 py-1 rounded">Medium</span>
+                      <span className="text-xs bg-chart-3/20 text-chart-3 px-2 py-1 rounded">$200/hr</span>
                     </div>
                   </div>
                 </div>
@@ -196,50 +198,50 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center space-y-4 mb-16">
             <h2 className="text-4xl lg:text-5xl font-bold text-foreground">
-              AI-First Features That
-              <span className="gradient-secondary bg-clip-text text-transparent"> Scale Support</span>
+              Smart Features That
+              <span className="gradient-secondary bg-clip-text text-transparent"> Connect Experts</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Leverage advanced AI capabilities to automate routine tasks and provide intelligent insights for better customer support.
+              AI-powered matching connects you with the right expert instantly, while secure video meetings and payment processing ensure a smooth experience.
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
-                icon: Bot,
-                title: "Smart Auto-Assignment",
-                description: "AI automatically routes tickets to the most qualified team members based on skills, workload, and expertise matching.",
+                icon: UserCheck,
+                title: "Verified Expert Profiles",
+                description: "Browse detailed profiles with verified credentials, ratings, reviews, and expertise areas. Every expert is thoroughly vetted for quality assurance.",
                 color: "gradient-primary"
               },
               {
-                icon: ChartLine,
-                title: "Sentiment Analysis",
-                description: "Real-time emotion detection helps prioritize urgent issues and identify customer satisfaction trends.",
+                icon: Bot,
+                title: "AI-Powered Skill Matching",
+                description: "Our intelligent system analyzes your problem and instantly matches you with experts who have the exact skills and experience you need.",
                 color: "bg-chart-1"
               },
               {
-                icon: Lightbulb,
-                title: "Auto-Suggestions",
-                description: "AI analyzes ticket content and suggests relevant solutions from your knowledge base and past resolutions.",
+                icon: Video,
+                title: "Instant Video Meetings",
+                description: "Connect with experts through high-quality video calls with screen sharing capabilities. Book instantly or schedule for later.",
                 color: "bg-chart-2"
               },
               {
-                icon: AlertTriangle,
-                title: "Escalation Prediction",
-                description: "Predict which tickets are likely to escalate and take proactive measures to prevent customer churn.",
+                icon: Shield,
+                title: "Secure Escrow Payments",
+                description: "Protected payments through Stripe with escrow system. Pay only when your problem is successfully resolved to your satisfaction.",
                 color: "bg-chart-3"
               },
               {
-                icon: Users,
-                title: "Multi-Tenant Support",
-                description: "Separate workspaces for different teams with role-based access control and customizable workflows.",
+                icon: Star,
+                title: "Quality Guarantees",
+                description: "Built-in dispute resolution and satisfaction guarantees. If you're not happy with the session, get your money back.",
                 color: "bg-chart-4"
               },
               {
-                icon: BarChart3,
-                title: "Real-Time Analytics",
-                description: "Live dashboards with actionable insights, performance metrics, and team productivity analytics.",
+                icon: Award,
+                title: "Expert Earnings & Reviews",
+                description: "Transparent rating system and competitive payouts for experts. Build your reputation and earn based on successful problem resolutions.",
                 color: "bg-chart-5"
               }
             ].map((feature, index) => (
@@ -259,91 +261,145 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Dashboard Preview Section */}
+      {/* How It Works Section */}
       <section id="dashboard" className="py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center space-y-4 mb-16">
             <h2 className="text-4xl lg:text-5xl font-bold text-foreground">
-              Intuitive Dashboard
-              <span className="gradient-primary bg-clip-text text-transparent"> Built for Scale</span>
+              How It
+              <span className="gradient-primary bg-clip-text text-transparent"> Works</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Experience a modern, responsive interface designed for efficiency and clarity. Every element is crafted to enhance productivity.
+              Get help in minutes with our streamlined expert matching process. From problem to solution in just a few clicks.
             </p>
           </div>
 
-          <div className="bg-card rounded-2xl shadow-2xl overflow-hidden">
-            <div className="border-b border-border p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-4">
-                  <h3 className="text-xl font-semibold text-card-foreground">Support Dashboard</h3>
-                  <div className="flex items-center space-x-2 px-3 py-1 bg-chart-2/20 text-chart-2 rounded-full text-sm">
-                    <div className="w-2 h-2 bg-chart-2 rounded-full animate-pulse"></div>
-                    <span>Live Updates</span>
-                  </div>
-                </div>
-                <Button className="gradient-primary text-white" data-testid="button-new-ticket">
-                  <span className="mr-2">+</span>
-                  New Ticket
-                </Button>
+          <div className="grid lg:grid-cols-2 gap-16 items-start">
+            {/* For Help Seekers */}
+            <div className="space-y-8">
+              <div className="text-center lg:text-left">
+                <h3 className="text-2xl font-bold text-foreground mb-4">For Help Seekers</h3>
+                <p className="text-muted-foreground">Get instant expert help through our simple 4-step process</p>
               </div>
-            </div>
-
-            <div className="p-6 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              
+              <div className="space-y-6">
                 {[
-                  { label: "Open Tickets", value: "24", icon: "🎫", trend: "↓12%" },
-                  { label: "Avg Response", value: "2.3h", icon: "⏰", trend: "↑8%" },
-                  { label: "Satisfaction", value: "94%", icon: "😊", trend: "↑3%" },
-                  { label: "AI Auto-Resolved", value: "89%", icon: "🤖", trend: "↑15%" },
-                ].map((stat, index) => (
-                  <div key={index} className="bg-muted/50 rounded-lg p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">{stat.label}</p>
-                        <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                      </div>
-                      <div className="text-2xl">{stat.icon}</div>
+                  {
+                    step: "1",
+                    title: "Describe Your Problem",
+                    description: "Tell us what you need help with. Our AI analyzes your request to understand the skills required.",
+                    icon: MessageSquare
+                  },
+                  {
+                    step: "2",
+                    title: "Get Matched Instantly",
+                    description: "AI instantly finds available experts with the right skills. Browse profiles, ratings, and hourly rates.",
+                    icon: Bot
+                  },
+                  {
+                    step: "3",
+                    title: "Book & Meet",
+                    description: "Schedule immediately or book for later. Join high-quality video calls with screen sharing.",
+                    icon: Video
+                  },
+                  {
+                    step: "4",
+                    title: "Pay on Success",
+                    description: "Secure escrow payment. Only pay when your problem is resolved to your satisfaction.",
+                    icon: CheckCircle
+                  }
+                ].map((item, index) => (
+                  <div key={index} className="flex items-start space-x-4">
+                    <div className="flex-shrink-0 w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold">
+                      {item.step}
                     </div>
-                    <div className="flex items-center mt-2 text-sm">
-                      <span className="text-chart-2">{stat.trend} vs last week</span>
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <item.icon className="w-5 h-5 text-primary" />
+                        <h4 className="font-semibold text-foreground">{item.title}</h4>
+                      </div>
+                      <p className="text-muted-foreground text-sm">{item.description}</p>
                     </div>
                   </div>
                 ))}
               </div>
-
-              <div className="bg-muted/30 rounded-lg overflow-hidden">
-                <div className="px-6 py-4 border-b border-border">
-                  <h4 className="font-semibold text-card-foreground">Recent Tickets</h4>
-                </div>
-                <div className="divide-y divide-border">
-                  {[
-                    { id: "#TK-001", title: "Database connection timeout issues", priority: "High", status: "Open" },
-                    { id: "#TK-002", title: "User authentication not working", priority: "Medium", status: "In Progress" },
-                    { id: "#TK-003", title: "Feature request: Dark mode toggle", priority: "Low", status: "Resolved" },
-                  ].map((ticket, index) => (
-                    <div key={index} className="px-6 py-4 hover:bg-muted/50 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-4">
-                          <span className="font-medium text-card-foreground">{ticket.id}</span>
-                          <span className="font-medium text-card-foreground">{ticket.title}</span>
-                        </div>
-                        <div className="flex items-center space-x-4">
-                          <span className={`px-2 py-1 text-xs rounded-full ${
-                            ticket.priority === "High" ? "bg-primary/20 text-primary" :
-                            ticket.priority === "Medium" ? "bg-chart-3/20 text-chart-3" :
-                            "bg-chart-2/20 text-chart-2"
-                          }`}>
-                            {ticket.priority}
-                          </span>
-                          <span className="text-sm text-muted-foreground">{ticket.status}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              
+              <Button className="gradient-primary text-white w-full" onClick={handleGetStarted} data-testid="button-get-help-steps">
+                <Rocket className="mr-2 h-4 w-4" />
+                Start Getting Help
+              </Button>
             </div>
+
+            {/* For Experts */}
+            <div className="space-y-8">
+              <div className="text-center lg:text-left">
+                <h3 className="text-2xl font-bold text-foreground mb-4">For Experts</h3>
+                <p className="text-muted-foreground">Share your expertise and earn money helping others</p>
+              </div>
+              
+              <div className="space-y-6">
+                {[
+                  {
+                    step: "1",
+                    title: "Create Expert Profile",
+                    description: "Verify your credentials and showcase your skills. Set your hourly rate and availability.",
+                    icon: UserCheck
+                  },
+                  {
+                    step: "2",
+                    title: "Get Matched to Requests",
+                    description: "Receive notifications for problems that match your expertise. Choose which requests to accept.",
+                    icon: Bell
+                  },
+                  {
+                    step: "3",
+                    title: "Help & Solve",
+                    description: "Connect with clients via video call. Use screen sharing to diagnose and solve their problems.",
+                    icon: Award
+                  },
+                  {
+                    step: "4",
+                    title: "Get Paid",
+                    description: "Receive automatic payouts after successful sessions. Build your reputation with client reviews.",
+                    icon: DollarSign
+                  }
+                ].map((item, index) => (
+                  <div key={index} className="flex items-start space-x-4">
+                    <div className="flex-shrink-0 w-12 h-12 bg-chart-2 rounded-full flex items-center justify-center text-white font-bold">
+                      {item.step}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <item.icon className="w-5 h-5 text-chart-2" />
+                        <h4 className="font-semibold text-foreground">{item.title}</h4>
+                      </div>
+                      <p className="text-muted-foreground text-sm">{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <Button variant="outline" className="w-full border-chart-2 text-chart-2 hover:bg-chart-2 hover:text-white" onClick={handleGetStarted} data-testid="button-become-expert-steps">
+                <Star className="mr-2 h-4 w-4" />
+                Become an Expert
+              </Button>
+            </div>
+          </div>
+
+          {/* Stats Row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-16 pt-16 border-t border-border">
+            {[
+              { label: "Active Experts", value: "2,847", icon: "👨‍💻" },
+              { label: "Success Rate", value: "98.2%", icon: "✅" },
+              { label: "Avg Session", value: "45min", icon: "⏱️" },
+              { label: "Total Earned", value: "$2.4M+", icon: "💰" },
+            ].map((stat, index) => (
+              <div key={index} className="text-center">
+                <div className="text-2xl mb-2">{stat.icon}</div>
+                <div className="text-2xl font-bold text-foreground">{stat.value}</div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -357,31 +413,31 @@ export default function LandingPage() {
               <span className="gradient-primary bg-clip-text text-transparent"> Pricing</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Choose the perfect plan for your team size and requirements. All plans include our core AI features.
+              Simple, transparent pricing for everyone. Seekers use the platform for free, experts earn competitive rates.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
               {
-                name: "Starter",
-                price: "$29",
-                description: "Perfect for small teams getting started with AI support",
-                features: ["Up to 5 agents", "Basic AI auto-assignment", "Email integration", "Standard reporting", "24/7 email support"],
+                name: "Seeker",
+                price: "Free",
+                description: "Get help from experts whenever you need it",
+                features: ["Unlimited problem posts", "AI expert matching", "Secure video meetings", "Pay per successful session", "Dispute protection"],
                 popular: false
               },
               {
-                name: "Professional",
-                price: "$79",
-                description: "Advanced AI features for growing support teams",
-                features: ["Up to 25 agents", "Advanced AI with sentiment analysis", "Multi-channel integration", "Real-time analytics dashboard", "Escalation prediction", "Priority phone support"],
+                name: "Expert",
+                price: "15%",
+                description: "Share your expertise and earn money helping others",
+                features: ["Professional profile", "Flexible scheduling", "Instant payouts", "Rating & review system", "Marketing support", "Priority matching"],
                 popular: true
               },
               {
                 name: "Enterprise",
                 price: "Custom",
-                description: "Enterprise-grade features for large organizations",
-                features: ["Unlimited agents", "Custom AI model training", "White-label solution", "Advanced security & compliance", "Dedicated customer success manager"],
+                description: "Custom solutions for large organizations",
+                features: ["White-label platform", "Custom expert network", "Advanced analytics", "Dedicated support", "Custom integrations"],
                 popular: false
               }
             ].map((plan, index) => (
@@ -398,7 +454,7 @@ export default function LandingPage() {
                   <h3 className="text-xl font-semibold text-card-foreground">{plan.name}</h3>
                   <div className="space-y-1">
                     <div className="text-4xl font-bold text-card-foreground">{plan.price}</div>
-                    <div className="text-sm text-muted-foreground">{plan.price !== "Custom" ? "per agent/month" : "contact sales"}</div>
+                    <div className="text-sm text-muted-foreground">{plan.price === "15%" ? "platform fee" : plan.price === "Custom" ? "contact sales" : "always free"}</div>
                   </div>
                   <p className="text-muted-foreground text-sm">{plan.description}</p>
                 </div>
@@ -418,7 +474,7 @@ export default function LandingPage() {
                   onClick={handleGetStarted}
                   data-testid={`button-plan-${plan.name.toLowerCase()}`}
                 >
-                  {plan.price === "Custom" ? "Contact Sales" : "Start Free Trial"}
+                  {plan.price === "Custom" ? "Contact Sales" : plan.name === "Expert" ? "Apply as Expert" : "Get Started"}
                 </Button>
               </div>
             ))}
@@ -432,33 +488,33 @@ export default function LandingPage() {
           <div className="space-y-8">
             <div className="space-y-4">
               <h2 className="text-4xl lg:text-5xl font-bold text-foreground">
-                Ready to Transform Your
-                <span className="gradient-primary bg-clip-text text-transparent"> Support Experience?</span>
+                Ready to Get
+                <span className="gradient-primary bg-clip-text text-transparent"> Expert Help?</span>
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Join thousands of teams already using TicketAI to deliver exceptional customer support with the power of artificial intelligence.
+                Join thousands of people already getting instant expert help or earning money by sharing their expertise.
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button className="px-8 py-4 gradient-primary text-white font-semibold hover:opacity-90" onClick={handleGetStarted} data-testid="button-cta-trial">
                 <Rocket className="mr-2 h-4 w-4" />
-                Start Your Free 14-Day Trial
+                Get Help Now
               </Button>
-              <Button variant="outline" className="px-8 py-4 font-semibold" data-testid="button-cta-demo">
-                <Calendar className="mr-2 h-4 w-4" />
-                Schedule a Demo
+              <Button variant="outline" className="px-8 py-4 font-semibold" onClick={handleGetStarted} data-testid="button-cta-demo">
+                <Star className="mr-2 h-4 w-4" />
+                Become an Expert
               </Button>
             </div>
 
             <div className="flex items-center justify-center space-x-8 pt-4 text-sm text-muted-foreground">
               <div className="flex items-center space-x-2">
                 <CreditCard className="h-4 w-4" />
-                <span>No credit card required</span>
+                <span>Free to get started</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Shield className="h-4 w-4" />
-                <span>14-day free trial</span>
+                <span>Pay only on success</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Headphones className="h-4 w-4" />
@@ -481,7 +537,7 @@ export default function LandingPage() {
                 <span className="text-xl font-bold text-card-foreground">TicketAI</span>
               </div>
               <p className="text-muted-foreground text-sm">
-                Intelligent ticket management powered by AI. Transform your customer support with automated workflows and smart insights.
+                Expert marketplace powered by AI. Connect with verified experts for instant help or share your expertise to earn money.
               </p>
               <div className="flex space-x-4">
                 <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
