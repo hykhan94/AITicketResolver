@@ -44,7 +44,7 @@ export default function TicketDetailPage() {
   const [newComment, setNewComment] = useState("");
   const [isEditing, setIsEditing] = useState(false);
 
-  const { data: ticket, isLoading } = useQuery<any>({
+  const { data: ticket, isLoading } = useQuery<Ticket>({
     queryKey: ["/api/tickets", id],
   });
 

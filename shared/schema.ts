@@ -68,3 +68,17 @@ export type InsertTicket = z.infer<typeof insertTicketSchema>;
 export type Ticket = typeof tickets.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Notification = typeof notifications.$inferSelect;
+
+// Status and Priority enums
+export type TicketStatus = 'TODO' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+export type Priority = 'low' | 'medium' | 'high';
+
+// Analytics Stats interface
+export interface AnalyticsStats {
+  total: number;
+  open: number;
+  resolved: number;
+  avgResponseTime?: number;
+  satisfaction?: number;
+  autoResolvedPercent?: number;
+}

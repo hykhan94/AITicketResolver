@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { Ticket, AnalyticsStats } from "@shared/schema";
 import { Navbar } from "@/components/layout/navbar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,25 +42,25 @@ export default function AnalyticsPage() {
   const { user } = useAuth();
   const [timeRange, setTimeRange] = useState("7d");
 
-  const { data: stats = {} } = useQuery({
+  const { data: stats } = useQuery<AnalyticsStats>({
     queryKey: ["/api/analytics/stats"],
   });
 
-  const { data: tickets = [] } = useQuery({
+  const { data: tickets = [] } = useQuery<Ticket[]>({
     queryKey: ["/api/tickets"],
   });
 
   // Calculate analytics data
   const analyticsData = tickets.length > 0 ? {
     totalTickets: tickets.length,
-    openTickets: tickets.filter((t: any) => t.status === "TODO" || t.status === "IN_PROGRESS").length,
-    resolvedTickets: tickets.filter((t: any) => t.status === "RESOLVED" || t.status === "CLOSED").length,
-    highPriorityTickets: tickets.filter((t: any) => t.priority === "high").length,
-    avgSentiment: tickets.reduce((acc: number, t: any) => acc + (t.sentimentScore || 3), 0) / tickets.length,
+    openTickets: tickets.filter(t => t.status === "TODO" || t.status === "IN_PROGRESS").length,
+    resolvedTickets: tickets.filter(t => t.status === "RESOLVED" || t.status === "CLOSED").length,
+    highPriorityTickets: tickets.filter(t => t.priority === "high").length,
+    avgSentiment: tickets.reduce((acc: number, t) => acc + (t.sentimentScore || 3), 0) / tickets.length,
     escalationRisk: {
-      low: tickets.filter((t: any) => t.escalationRisk === "low").length,
-      medium: tickets.filter((t: any) => t.escalationRisk === "medium").length,
-      high: tickets.filter((t: any) => t.escalationRisk === "high").length,
+      low: tickets.filter(t => t.escalationRisk === "low").length,
+      medium: tickets.filter(t => t.escalationRisk === "medium").length,
+      high: tickets.filter(t => t.escalationRisk === "high").length,
     },
     statusDistribution: {
       TODO: tickets.filter((t: any) => t.status === "TODO").length,
@@ -68,9 +69,9 @@ export default function AnalyticsPage() {
       CLOSED: tickets.filter((t: any) => t.status === "CLOSED").length,
     },
     priorityDistribution: {
-      low: tickets.filter((t: any) => t.priority === "low").length,
-      medium: tickets.filter((t: any) => t.priority === "medium").length,
-      high: tickets.filter((t: any) => t.priority === "high").length,
+      low: tickets.filter(t => t.priority === "low").length,
+      medium: tickets.filter(t => t.priority === "medium").length,
+      high: tickets.filter(t => t.priority === "high").length,
     }
   } : {
     totalTickets: 0,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { Ticket, InsertTicket, TicketStatus, Priority } from "@shared/schema";
 import { Navbar } from "@/components/layout/navbar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { TicketForm } from "@/components/tickets/ticket-form";
@@ -12,23 +13,23 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Search, Filter, Ticket, Clock, AlertCircle, CheckCircle, X } from "lucide-react";
+import { Plus, Search, Filter, Ticket as TicketIcon, Clock, AlertCircle, CheckCircle, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function TicketsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [priorityFilter, setPriorityFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<TicketStatus | "all">("all");
+  const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  const { data: tickets = [], isLoading } = useQuery({
+  const { data: tickets = [], isLoading } = useQuery<Ticket[]>({
     queryKey: ["/api/tickets"],
   });
 
   const createTicketMutation = useMutation({
-    mutationFn: async (ticketData: any) => {
+    mutationFn: async (ticketData: InsertTicket) => {
       const res = await apiRequest("POST", "/api/tickets", ticketData);
       return res.json();
     },
@@ -49,7 +50,7 @@ export default function TicketsPage() {
     },
   });
 
-  const filteredTickets = tickets.filter((ticket: any) => {
+  const filteredTickets = tickets.filter(ticket => {
     const matchesSearch = ticket.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          ticket.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || ticket.status === statusFilter;
@@ -133,7 +134,7 @@ export default function TicketsPage() {
                       <p className="text-sm font-medium text-muted-foreground">Total Tickets</p>
                       <p className="text-2xl font-bold text-foreground">{ticketCounts.total}</p>
                     </div>
-                    <Ticket className="h-8 w-8 text-chart-1" />
+                    <TicketIcon className="h-8 w-8 text-chart-1" />
                   </div>
                 </CardContent>
               </Card>

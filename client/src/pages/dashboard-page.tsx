@@ -1,5 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
+import { Ticket, Notification, AnalyticsStats } from "@shared/schema";
 import { useWebSocket } from "@/lib/websocket";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,20 +17,20 @@ export default function DashboardPage() {
   const [, setLocation] = useLocation();
   const { isConnected } = useWebSocket(user?.id);
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading } = useQuery<AnalyticsStats>({
     queryKey: ["/api/analytics/stats"],
   });
 
-  const { data: tickets = [], isLoading: ticketsLoading } = useQuery({
+  const { data: tickets = [], isLoading: ticketsLoading } = useQuery<Ticket[]>({
     queryKey: ["/api/tickets"],
   });
 
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [] } = useQuery<Notification[]>({
     queryKey: ["/api/notifications"],
   });
 
   const recentTickets = tickets.slice(0, 5);
-  const unreadNotifications = notifications.filter((n: any) => !n.read).length;
+  const unreadNotifications = notifications.filter(n => !n.read).length;
 
   const handleCreateTicket = () => {
     setLocation("/tickets");

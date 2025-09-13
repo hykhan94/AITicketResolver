@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { User, Ticket } from "@shared/schema";
 import { Navbar } from "@/components/layout/navbar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Button } from "@/components/ui/button";
@@ -39,19 +40,19 @@ export default function AdminPage() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
-  const [editingUser, setEditingUser] = useState<any>(null);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
   const [newUserSkills, setNewUserSkills] = useState("");
 
-  const { data: users = [], isLoading } = useQuery({
+  const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ["/api/users"],
   });
 
-  const { data: tickets = [] } = useQuery({
+  const { data: tickets = [] } = useQuery<Ticket[]>({
     queryKey: ["/api/tickets"],
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ userId, updates }: { userId: string; updates: any }) => {
+    mutationFn: async ({ userId, updates }: { userId: string; updates: Partial<User> }) => {
       const res = await apiRequest("PATCH", `/api/users/${userId}`, updates);
       return res.json();
     },
